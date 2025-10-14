@@ -1,8 +1,11 @@
 package com.expensetracker.repository;
 
-import com.expensetracker.entity.Category;
-import com.expensetracker.entity.Transaction;
-import com.expensetracker.entity.User;
+import com.expensetracker.domain.repository.CategoryRepository;
+import com.expensetracker.domain.entity.Category;
+import com.expensetracker.domain.entity.Transaction;
+import com.expensetracker.domain.entity.User;
+import com.expensetracker.domain.repository.TransactionRepository;
+import com.expensetracker.domain.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;

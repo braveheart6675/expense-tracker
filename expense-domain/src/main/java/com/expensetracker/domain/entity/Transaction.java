@@ -1,4 +1,4 @@
-package com.expensetracker.entity;
+package com.expensetracker.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

@@ -1,10 +1,10 @@
 package com.expensetracker.service.core;
 
 
-import com.expensetracker.repository.ExpenseRepository;
+import com.expensetracker.domain.repository.ExpenseRepository;
 import com.expensetracker.service.dto.ExpenseDTO;
 import com.expensetracker.service.mapper.ExpenseMapper;
-import com.expensetracker.entity.Expense;
+import com.expensetracker.domain.entity.Expense;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 

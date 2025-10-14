@@ -1,6 +1,6 @@
-package com.expensetracker.repository;
+package com.expensetracker.domain.repository;
 
-import com.expensetracker.entity.User;
+import com.expensetracker.domain.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
