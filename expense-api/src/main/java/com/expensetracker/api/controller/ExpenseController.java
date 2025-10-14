@@ -28,14 +28,15 @@ public class ExpenseController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ExpenseDTO> getById(@PathVariable Long id) {
+    public ResponseEntity<ExpenseDTO> getById(@PathVariable("id") Long id) {
         ExpenseDTO dto = service.getExpenseById(id);
         return ResponseEntity.ok(dto);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         service.deleteExpense(id);
         return ResponseEntity.noContent().build();
     }
+
 }
