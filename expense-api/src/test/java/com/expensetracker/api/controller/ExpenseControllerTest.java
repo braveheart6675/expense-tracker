@@ -35,11 +35,11 @@ class ExpenseControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Laptop"));
+                .andExpect(jsonPath("$.data.title").value("Laptop"));
 
         mockMvc.perform(get("/api/expenses"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].title").value("Laptop"));
+                .andExpect(jsonPath("$.data[0].title").value("Laptop"));
 
     }
 

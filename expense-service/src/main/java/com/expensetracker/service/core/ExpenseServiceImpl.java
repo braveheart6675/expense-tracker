@@ -1,6 +1,7 @@
 package com.expensetracker.service.core;
 
 
+import com.expensetracker.domain.exception.ResourceNotFoundException;
 import com.expensetracker.domain.repository.ExpenseRepository;
 import com.expensetracker.service.dto.ExpenseDTO;
 import com.expensetracker.service.mapper.ExpenseMapper;
@@ -27,7 +28,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     @Override
     public ExpenseDTO updateExpense(Long id, ExpenseDTO dto) {
         Expense expense = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Expense not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Expense with ID " + id + " not found"));
 
         expense.setTitle(dto.getTitle());
         expense.setAmount(dto.getAmount());
@@ -55,7 +56,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     @Override
     public void deleteExpense(Long id) {
         if (!repository.existsById(id)) {
-            throw new NoSuchElementException("Cannot delete, expense not found: " + id);
+            throw new ResourceNotFoundException("Expense with ID " + id + " not found");
         }
         repository.deleteById(id);
     }

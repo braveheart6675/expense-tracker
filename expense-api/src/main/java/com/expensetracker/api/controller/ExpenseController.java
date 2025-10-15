@@ -1,8 +1,8 @@
 package com.expensetracker.api.controller;
 
+import com.expensetracker.api.response.ApiResponse;
 import com.expensetracker.service.core.ExpenseService;
 import com.expensetracker.service.dto.ExpenseDTO;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,34 +17,52 @@ public class ExpenseController {
     private final ExpenseService service;
 
     @PostMapping
-    public ResponseEntity<ExpenseDTO> addExpense(@Valid @RequestBody ExpenseDTO dto) {
+    public ResponseEntity<ApiResponse<ExpenseDTO>> addExpense(@RequestBody ExpenseDTO dto) {
         ExpenseDTO saved = service.addExpense(dto);
-        return ResponseEntity.ok(saved);
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<ExpenseDTO> updateExpense(
-            @PathVariable("id") Long id,
-            @Valid @RequestBody ExpenseDTO dto) {
-        return ResponseEntity.ok(service.updateExpense(id, dto));
+        return ResponseEntity.ok(ApiResponse.<ExpenseDTO>builder()
+                .status("success")
+                .message("Expense created successfully")
+                .data(saved)
+                .build());
     }
 
     @GetMapping
-    public ResponseEntity<List<ExpenseDTO>> getAll() {
+    public ResponseEntity<ApiResponse<List<ExpenseDTO>>> getAllExpenses() {
         List<ExpenseDTO> list = service.getAllExpenses();
-        return ResponseEntity.ok(list);
+        return ResponseEntity.ok(ApiResponse.<List<ExpenseDTO>>builder()
+                .status("success")
+                .message("Expenses retrieved successfully")
+                .data(list)
+                .build());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ExpenseDTO> getById(@PathVariable("id") Long id) {
+    public ResponseEntity<ApiResponse<ExpenseDTO>> getExpenseById(@PathVariable("id") Long id) {
         ExpenseDTO dto = service.getExpenseById(id);
-        return ResponseEntity.ok(dto);
+        return ResponseEntity.ok(ApiResponse.<ExpenseDTO>builder()
+                .status("success")
+                .message("Expense retrieved successfully")
+                .data(dto)
+                .build());
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<ExpenseDTO>> updateExpense(
+            @PathVariable("id") Long id, @RequestBody ExpenseDTO dto) {
+        ExpenseDTO updated = service.updateExpense(id, dto);
+        return ResponseEntity.ok(ApiResponse.<ExpenseDTO>builder()
+                .status("success")
+                .message("Expense updated successfully")
+                .data(updated)
+                .build());
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+    public ResponseEntity<ApiResponse<Void>> deleteExpense(@PathVariable("id") Long id) {
         service.deleteExpense(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(ApiResponse.<Void>builder()
+                .status("success")
+                .message("Expense deleted successfully")
+                .build());
     }
-
 }
