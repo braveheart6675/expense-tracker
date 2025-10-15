@@ -13,6 +13,13 @@ public interface ExpenseService {
     ExpenseDTO addExpense(ExpenseDTO expense);
 
     /**
+     * Update expense record to the database.
+     * @param  id ,     dto expense data transfer object
+     * @return the saved expense as DTO
+     */
+    ExpenseDTO updateExpense(Long id, ExpenseDTO dto);
+
+    /**
      * Returns a list of all expenses in the system.
      * @return list of ExpenseDTO
      */

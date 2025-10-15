@@ -25,6 +25,19 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
+    public ExpenseDTO updateExpense(Long id, ExpenseDTO dto) {
+        Expense expense = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Expense not found"));
+
+        expense.setTitle(dto.getTitle());
+        expense.setAmount(dto.getAmount());
+        expense.setDate(dto.getDate());
+
+        Expense updated = repository.save(expense);
+        return ExpenseMapper.toDto(updated);
+    }
+
+    @Override
     public List<ExpenseDTO> getAllExpenses() {
         return repository.findAll()
                 .stream()
