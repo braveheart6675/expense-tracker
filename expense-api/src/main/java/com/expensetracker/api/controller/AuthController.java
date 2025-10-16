@@ -1,7 +1,9 @@
 package com.expensetracker.api.controller;
 
 import com.expensetracker.api.request.AuthRequest;
+import com.expensetracker.api.request.RegisterRequest;
 import com.expensetracker.api.security.JwtTokenProvider;
+import com.expensetracker.service.core.UserService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -11,10 +13,21 @@ import java.util.Map;
 public class AuthController {
 
     private final JwtTokenProvider jwtTokenProvider;
+    private final UserService userService;
 
-    public AuthController(JwtTokenProvider jwtTokenProvider) {
+
+    public AuthController(JwtTokenProvider jwtTokenProvider, UserService userService) {
         this.jwtTokenProvider = jwtTokenProvider;
+        this.userService = userService;
     }
+
+    @PostMapping("/register")
+    public String register(@RequestBody RegisterRequest request) {
+        userService.register(request.getUsername(), request.getPassword());
+        return "User registered successfully";
+    }
+
+
     @PostMapping("/login")
     public Map<String, String> login(@RequestBody AuthRequest request) {
         String token = jwtTokenProvider.generateToken(request.getUsername());
