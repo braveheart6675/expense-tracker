@@ -4,7 +4,11 @@ import com.expensetracker.api.request.AuthRequest;
 import com.expensetracker.api.request.RegisterRequest;
 import com.expensetracker.api.security.JwtTokenProvider;
 import com.expensetracker.service.core.UserService;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+
 
 import java.util.Map;
 
@@ -12,11 +16,13 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class AuthController {
 
+    private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider jwtTokenProvider;
     private final UserService userService;
 
 
-    public AuthController(JwtTokenProvider jwtTokenProvider, UserService userService) {
+    public AuthController(AuthenticationManager authenticationManager, JwtTokenProvider jwtTokenProvider, UserService userService) {
+        this.authenticationManager = authenticationManager;
         this.jwtTokenProvider = jwtTokenProvider;
         this.userService = userService;
     }
@@ -27,10 +33,14 @@ public class AuthController {
         return "User registered successfully";
     }
 
-
     @PostMapping("/login")
     public Map<String, String> login(@RequestBody AuthRequest request) {
-        String token = jwtTokenProvider.generateToken(request.getUsername());
+        Authentication auth = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getUsername(), request.getPassword()
+                )
+        );
+        String token = jwtTokenProvider.generateToken(auth.getName());
         return Map.of("token", token);
     }
 }

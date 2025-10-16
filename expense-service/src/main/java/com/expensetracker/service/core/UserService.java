@@ -23,6 +23,7 @@ public class UserService {
         User user = User.builder()
                 .username(username)
                 .password(passwordEncoder.encode(password))
+                .role("USER")
                 .build();
         return userRepository.save(user);
     }

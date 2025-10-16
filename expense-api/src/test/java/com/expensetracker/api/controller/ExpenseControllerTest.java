@@ -17,7 +17,7 @@ import java.time.LocalDate;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-/*
+
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
 class ExpenseControllerTest {
@@ -25,13 +25,6 @@ class ExpenseControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @TestConfiguration
-    static class TestConfig {
-        @Bean
-        public PasswordEncoder passwordEncoder() {
-            return new BCryptPasswordEncoder();
-        }
-    }
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -55,4 +48,4 @@ class ExpenseControllerTest {
 
     }
 
-}*/
+}
