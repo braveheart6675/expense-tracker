@@ -1,8 +1,10 @@
 package com.expensetracker.service.core;
 
 
+import com.expensetracker.domain.entity.User;
 import com.expensetracker.domain.exception.ResourceNotFoundException;
 import com.expensetracker.domain.repository.ExpenseRepository;
+import com.expensetracker.domain.repository.UserRepository;
 import com.expensetracker.service.dto.ExpenseDTO;
 import com.expensetracker.service.mapper.ExpenseMapper;
 import com.expensetracker.domain.entity.Expense;
@@ -16,31 +18,39 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ExpenseServiceImpl implements ExpenseService {
-    private final ExpenseRepository repository;
+    private final ExpenseRepository expenseRepository;
+    private final UserRepository userRepository;
 
     @Override
-    public ExpenseDTO addExpense(ExpenseDTO expense) {
+    public ExpenseDTO addExpense(ExpenseDTO expense, String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
         Expense entity = ExpenseMapper.toEntity(expense);
-        Expense saved = repository.save(entity);
+        entity.setUser(user);
+        Expense saved = expenseRepository.save(entity);
         return ExpenseMapper.toDto(saved);
     }
 
     @Override
     public ExpenseDTO updateExpense(Long id, ExpenseDTO dto) {
-        Expense expense = repository.findById(id)
+        Expense expense = expenseRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Expense with ID " + id + " not found"));
 
         expense.setTitle(dto.getTitle());
         expense.setAmount(dto.getAmount());
         expense.setDate(dto.getDate());
 
-        Expense updated = repository.save(expense);
+        Expense updated = expenseRepository.save(expense);
         return ExpenseMapper.toDto(updated);
     }
 
     @Override
-    public List<ExpenseDTO> getAllExpenses() {
-        return repository.findAll()
+    public List<ExpenseDTO> getAllExpenses(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return expenseRepository.findByUserId(user.getId())
                 .stream()
                 .map(ExpenseMapper::toDto)
                 .collect(Collectors.toList());
@@ -48,17 +58,23 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public ExpenseDTO getExpenseById(Long id) {
-        return repository.findById(id)
+        return expenseRepository.findById(id)
                 .map(ExpenseMapper::toDto)
                 .orElseThrow(() -> new NoSuchElementException("Expense not found with id: " + id));
     }
 
     @Override
     public void deleteExpense(Long id) {
-        if (!repository.existsById(id)) {
+        if (!expenseRepository.existsById(id)) {
             throw new ResourceNotFoundException("Expense with ID " + id + " not found");
         }
-        repository.deleteById(id);
+        expenseRepository.deleteById(id);
+    }
+
+    public List<Expense> getUserExpenses(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return expenseRepository.findByUserId(user.getId());
     }
 
 }

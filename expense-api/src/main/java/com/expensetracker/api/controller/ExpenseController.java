@@ -1,10 +1,12 @@
 package com.expensetracker.api.controller;
 
 import com.expensetracker.api.response.ApiResponse;
+import com.expensetracker.domain.entity.Expense;
 import com.expensetracker.service.core.ExpenseService;
 import com.expensetracker.service.dto.ExpenseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,9 +18,18 @@ public class ExpenseController {
 
     private final ExpenseService service;
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<Expense>> getUserExpenses() {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<Expense> expenses = service.getUserExpenses(username);
+        return ResponseEntity.ok(expenses);
+    }
+
     @PostMapping
     public ResponseEntity<ApiResponse<ExpenseDTO>> addExpense(@RequestBody ExpenseDTO dto) {
-        ExpenseDTO saved = service.addExpense(dto);
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        ExpenseDTO saved = service.addExpense(dto, username);
         return ResponseEntity.ok(ApiResponse.<ExpenseDTO>builder()
                 .status("success")
                 .message("Expense created successfully")
@@ -28,7 +39,8 @@ public class ExpenseController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<ExpenseDTO>>> getAllExpenses() {
-        List<ExpenseDTO> list = service.getAllExpenses();
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<ExpenseDTO> list = service.getAllExpenses(username);
         return ResponseEntity.ok(ApiResponse.<List<ExpenseDTO>>builder()
                 .status("success")
                 .message("Expenses retrieved successfully")
