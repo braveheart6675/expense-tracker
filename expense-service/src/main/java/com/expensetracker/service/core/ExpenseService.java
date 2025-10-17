@@ -2,6 +2,7 @@ package com.expensetracker.service.core;
 
 import com.expensetracker.domain.entity.Expense;
 import com.expensetracker.service.dto.ExpenseDTO;
+import com.expensetracker.service.dto.MonthlyReportDTO;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -67,5 +68,13 @@ public interface ExpenseService {
      * @return list of ExpenseDTO
      */
     List<ExpenseDTO> getAllExpensesWithFilters(String username, Long categoryId, Double minAmount, Double maxAmount, LocalDate startDate, LocalDate endDate);
+
+
+    /**
+     * Returns a list of all reports
+     *
+     * @return list of MonthlyReportDTO
+     */
+    List<MonthlyReportDTO> getMonthlyReport(String username, int year);
 
 }

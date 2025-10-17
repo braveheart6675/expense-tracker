@@ -3,6 +3,7 @@ package com.expensetracker.service.core;
 import com.expensetracker.domain.entity.Category;
 import com.expensetracker.domain.entity.Expense;
 import com.expensetracker.domain.entity.User;
+import com.expensetracker.domain.repository.CategoryRepository;
 import com.expensetracker.domain.repository.ExpenseRepository;
 import com.expensetracker.domain.repository.UserRepository;
 import com.expensetracker.service.dto.ExpenseDTO;
@@ -22,38 +23,51 @@ class ExpenseServiceImplTest {
 
     private ExpenseRepository expenseRepository;
     private UserRepository userRepository;
+    private CategoryRepository categoryRepository;
     private ExpenseServiceImpl service;
 
     @BeforeEach
     void setup() {
         expenseRepository = Mockito.mock(ExpenseRepository.class);
         userRepository = Mockito.mock(UserRepository.class);
-        service = new ExpenseServiceImpl(expenseRepository, userRepository);
+        categoryRepository = Mockito.mock(CategoryRepository.class);
+        service = new ExpenseServiceImpl(expenseRepository, userRepository, categoryRepository);
     }
 
     @Test
     void addExpense_shouldReturnSavedDTO() {
+        // Arrange
         User user = new User();
-        user.setId(10L);
-        user.setUsername("arman");
+        user.setId(1L);
+        user.setUsername("testuser");
 
-        when(userRepository.findByUsername("arman")).thenReturn(Optional.of(user));
+        Category category = new Category();
+        category.setId(1L);
+        category.setName("Food");
 
-        Expense saved = new Expense();
-        saved.setId(1L);
-        saved.setTitle("Book");
-        saved.setAmount(12.5);
-        saved.setDate(LocalDate.now());
-        saved.setUser(user);
-
-        when(expenseRepository.save(any(Expense.class))).thenReturn(saved);
+        Expense exp = new Expense();
+        exp.setId(1L);
+        exp.setTitle("Book");
+        exp.setAmount(12.5);
+        exp.setDate(LocalDate.now());
+        exp.setUser(user);
+        exp.setCategory(category);
 
         ExpenseDTO dto = new ExpenseDTO();
         dto.setTitle("Book");
         dto.setAmount(12.5);
+        dto.setDate(LocalDate.now());
+        dto.setCategoryId(1L);
 
-        ExpenseDTO result = service.addExpense(dto, "arman");
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+        when(categoryRepository.findById(1L)).thenReturn(Optional.of(category));
+        when(expenseRepository.save(any(Expense.class))).thenReturn(exp);
 
+        // Act
+        ExpenseDTO result = service.addExpense(dto, "testuser");
+
+        // Assert
+        assertNotNull(result);
         assertEquals(1L, result.getId());
         assertEquals("Book", result.getTitle());
         verify(expenseRepository, times(1)).save(any(Expense.class));

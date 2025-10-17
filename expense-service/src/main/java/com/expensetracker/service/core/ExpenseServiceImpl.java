@@ -1,19 +1,22 @@
 package com.expensetracker.service.core;
 
 
+import com.expensetracker.domain.entity.Category;
 import com.expensetracker.domain.entity.User;
 import com.expensetracker.domain.exception.ResourceNotFoundException;
+import com.expensetracker.domain.repository.CategoryRepository;
 import com.expensetracker.domain.repository.ExpenseRepository;
 import com.expensetracker.domain.repository.UserRepository;
 import com.expensetracker.service.dto.ExpenseDTO;
+import com.expensetracker.service.dto.MonthlyReportDTO;
 import com.expensetracker.service.mapper.ExpenseMapper;
 import com.expensetracker.domain.entity.Expense;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.time.YearMonth;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -21,16 +24,21 @@ import java.util.stream.Collectors;
 public class ExpenseServiceImpl implements ExpenseService {
     private final ExpenseRepository expenseRepository;
     private final UserRepository userRepository;
+    private final CategoryRepository categoryRepository;
+
 
     @Override
     public ExpenseDTO addExpense(ExpenseDTO expense, String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        Expense entity = ExpenseMapper.toEntity(expense);
+        Category category = categoryRepository.findById(expense.getCategoryId())
+                .orElseThrow(() -> new RuntimeException("Category not found"));
+
+        Expense entity = ExpenseMapper.toEntity(expense, user, category);
         entity.setUser(user);
         Expense saved = expenseRepository.save(entity);
-        return ExpenseMapper.toDto(saved);
+        return ExpenseMapper.toDTO(saved);
     }
 
     @Override
@@ -43,7 +51,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         expense.setDate(dto.getDate());
 
         Expense updated = expenseRepository.save(expense);
-        return ExpenseMapper.toDto(updated);
+        return ExpenseMapper.toDTO(updated);
     }
 
     @Override
@@ -53,14 +61,14 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         return expenseRepository.findByUserId(user.getId())
                 .stream()
-                .map(ExpenseMapper::toDto)
+                .map(ExpenseMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
     @Override
     public ExpenseDTO getExpenseById(Long id) {
         return expenseRepository.findById(id)
-                .map(ExpenseMapper::toDto)
+                .map(ExpenseMapper::toDTO)
                 .orElseThrow(() -> new NoSuchElementException("Expense not found with id: " + id));
     }
 
@@ -84,9 +92,10 @@ public class ExpenseServiceImpl implements ExpenseService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+
         return expenseRepository.findByFilters(user.getId(), categoryId, minAmount, maxAmount, startDate, endDate)
                 .stream()
-                .map(ExpenseMapper::toDto)
+                .map(ExpenseMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
@@ -98,5 +107,50 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         return expenseRepository.findByFilters(user.getId(), categoryId, minAmount, maxAmount, startDate, endDate);
     }
+
+    @Override
+    public List<MonthlyReportDTO> getMonthlyReport(String username, int year) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        List<Expense> expenses = expenseRepository.findByUserAndDateBetween(user, LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
+
+        Map<YearMonth, List<Expense>> groupedByMonth = expenses.stream()
+                .collect(Collectors.groupingBy(exp -> YearMonth.from(exp.getDate())));
+
+        List<MonthlyReportDTO> reports = new ArrayList<>();
+
+        for (var entry : groupedByMonth.entrySet()) {
+            YearMonth month = entry.getKey();
+            List<Expense> monthExpenses = entry.getValue();
+
+            double total = monthExpenses.stream().mapToDouble(Expense::getAmount).sum();
+            double max = monthExpenses.stream().mapToDouble(Expense::getAmount).max().orElse(0);
+            double min = monthExpenses.stream().mapToDouble(Expense::getAmount).min().orElse(0);
+            double avg = monthExpenses.stream().mapToDouble(Expense::getAmount).average().orElse(0);
+
+            Map<String, Double> categoryMap = monthExpenses.stream()
+                    .filter(e -> e.getCategory() != null)
+                    .collect(Collectors.groupingBy(
+                            e -> e.getCategory().getName(),
+                            Collectors.summingDouble(Expense::getAmount)
+                    ));
+
+            reports.add(MonthlyReportDTO.builder()
+                    .month(month)
+                    .totalAmount(total)
+                    .transactionCount(monthExpenses.size())
+                    .maxExpense(max)
+                    .minExpense(min)
+                    .averageExpense(avg)
+                    .categoryBreakdown(categoryMap)
+                    .build());
+        }
+
+        reports.sort(Comparator.comparing(MonthlyReportDTO::getMonth));
+
+        return reports;
+    }
+
 
 }

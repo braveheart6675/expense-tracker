@@ -4,6 +4,7 @@ import com.expensetracker.api.response.ApiResponse;
 import com.expensetracker.domain.entity.Expense;
 import com.expensetracker.service.core.ExpenseService;
 import com.expensetracker.service.dto.ExpenseDTO;
+import com.expensetracker.service.dto.MonthlyReportDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -110,6 +111,18 @@ public class ExpenseController {
         return ResponseEntity.ok(ApiResponse.<Void>builder()
                 .status("success")
                 .message("Expense deleted successfully")
+                .build());
+    }
+
+    @GetMapping("/report/monthly")
+    public ResponseEntity<ApiResponse<List<MonthlyReportDTO>>> getMonthlyReport(@RequestParam("year") int year) {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<MonthlyReportDTO> report = service.getMonthlyReport(username, year);
+
+        return ResponseEntity.ok(ApiResponse.<List<MonthlyReportDTO>>builder()
+                .status("success")
+                .message("Monthly report generated successfully")
+                .data(report)
                 .build());
     }
 }

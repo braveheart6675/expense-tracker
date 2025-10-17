@@ -1,6 +1,7 @@
 package com.expensetracker.domain.repository;
 
 import com.expensetracker.domain.entity.Expense;
+import com.expensetracker.domain.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -29,4 +30,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
             @Param("startDate") LocalDate startDate,
             @Param("endDate") LocalDate endDate
     );
+
+    List<Expense> findByUserAndDateBetween(User user,  LocalDate start, LocalDate end);
+
 }

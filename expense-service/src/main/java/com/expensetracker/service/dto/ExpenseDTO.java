@@ -17,4 +17,6 @@ public class ExpenseDTO {
     private double amount;
     @NotNull
     private LocalDate date;
+    @NotNull(message = "Category is required")
+    private Long categoryId;
 }
