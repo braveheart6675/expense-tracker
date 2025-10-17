@@ -1,5 +1,6 @@
 package com.expensetracker.service.core;
 
+import com.expensetracker.domain.entity.Category;
 import com.expensetracker.domain.entity.Expense;
 import com.expensetracker.domain.entity.User;
 import com.expensetracker.domain.repository.ExpenseRepository;
@@ -64,11 +65,15 @@ class ExpenseServiceImplTest {
         user.setId(10L);
         user.setUsername("arman");
 
+        Category category = new Category();
+        category.setId(1L);
+        category.setName("Book");
+
         when(userRepository.findByUsername("arman")).thenReturn(Optional.of(user));
 
         when(expenseRepository.findByUserId(10L)).thenReturn(List.of(
-                new Expense(1L, "Coffee", 5.0, LocalDate.now(), user),
-                new Expense(2L, "Lunch", 10.0, LocalDate.now(), user)
+                new Expense(1L, "Coffee", 5.0, LocalDate.now(), user, category),
+                new Expense(2L, "Lunch", 10.0, LocalDate.now(), user, category)
         ));
 
         List<ExpenseDTO> list = service.getAllExpenses("arman");
@@ -82,7 +87,11 @@ class ExpenseServiceImplTest {
         user.setId(5L);
         user.setUsername("arman");
 
-        Expense exp = new Expense(1L, "Pen", 2.5, LocalDate.now(), user);
+        Category category = new Category();
+        category.setId(1L);
+        category.setName("Book");
+
+        Expense exp = new Expense(1L, "Pen", 2.5, LocalDate.now(), user, category);
         when(expenseRepository.findById(1L)).thenReturn(Optional.of(exp));
 
         ExpenseDTO dto = service.getExpenseById(1L);

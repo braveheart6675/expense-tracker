@@ -4,6 +4,7 @@ import com.expensetracker.api.request.AuthRequest;
 import com.expensetracker.api.request.RegisterRequest;
 import com.expensetracker.api.security.JwtTokenProvider;
 import com.expensetracker.service.core.UserService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +13,7 @@ import org.springframework.security.core.Authentication;
 
 import java.util.Map;
 
+@Tag(name = "Auth")
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
