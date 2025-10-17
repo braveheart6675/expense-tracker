@@ -1,8 +1,12 @@
 package com.expensetracker.service.core;
 
 import com.expensetracker.domain.entity.Category;
+import com.expensetracker.domain.entity.Expense;
+import com.expensetracker.domain.exception.ResourceNotFoundException;
 import com.expensetracker.domain.repository.CategoryRepository;
 import com.expensetracker.service.dto.CategoryDTO;
+import com.expensetracker.service.mapper.CategoryMapper;
+import com.expensetracker.service.mapper.ExpenseMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -32,5 +36,24 @@ public class CategoryServiceImpl implements CategoryService {
                 .stream()
                 .map(c -> new CategoryDTO(c.getId(), c.getName()))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public CategoryDTO updateCategory(Long id, CategoryDTO dto) {
+        Category category = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Category with ID " + id + " not found"));
+
+        category.setName(dto.getName());
+
+        Category updated = repository.save(category);
+        return CategoryMapper.toDto(updated);
+    }
+
+    @Override
+    public void deleteCategory(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Category with ID " + id + " not found");
+        }
+        repository.deleteById(id);
     }
 }
