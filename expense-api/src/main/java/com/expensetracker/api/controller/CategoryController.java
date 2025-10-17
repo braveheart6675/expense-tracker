@@ -1,6 +1,6 @@
 package com.expensetracker.api.controller;
 
-import com.expensetracker.service.core.CategoryService;
+import com.expensetracker.service.core.api.CategoryService;
 import com.expensetracker.service.dto.CategoryDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.*;

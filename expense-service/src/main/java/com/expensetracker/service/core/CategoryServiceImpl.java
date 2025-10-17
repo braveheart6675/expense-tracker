@@ -1,12 +1,11 @@
 package com.expensetracker.service.core;
 
 import com.expensetracker.domain.entity.Category;
-import com.expensetracker.domain.entity.Expense;
 import com.expensetracker.domain.exception.ResourceNotFoundException;
 import com.expensetracker.domain.repository.CategoryRepository;
+import com.expensetracker.service.core.api.CategoryService;
 import com.expensetracker.service.dto.CategoryDTO;
 import com.expensetracker.service.mapper.CategoryMapper;
-import com.expensetracker.service.mapper.ExpenseMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

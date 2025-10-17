@@ -2,7 +2,7 @@ package com.expensetracker.api.controller;
 
 import com.expensetracker.api.response.ApiResponse;
 import com.expensetracker.domain.entity.Expense;
-import com.expensetracker.service.core.ExpenseService;
+import com.expensetracker.service.core.api.ExpenseService;
 import com.expensetracker.service.dto.ExpenseDTO;
 import com.expensetracker.service.dto.MonthlyReportDTO;
 import lombok.RequiredArgsConstructor;
@@ -24,14 +24,19 @@ public class ExpenseController {
     private final ExpenseService service;
 
     @GetMapping("/user/me")
-    public ResponseEntity<List<Expense>> getUserExpenses() {
+    public ResponseEntity<ApiResponse<List<ExpenseDTO>>> getUserExpenses() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        List<Expense> expenses = service.getUserExpenses(username);
-        return ResponseEntity.ok(expenses);
+        List<ExpenseDTO> expenses = service.getUserExpenses(username);
+
+        return ResponseEntity.ok(ApiResponse.<List<ExpenseDTO>>builder()
+                .status("success")
+                .message("Expenses retrieved successfully")
+                .data(expenses)
+                .build());
     }
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<Expense>> getUserExpenses(
+    public ResponseEntity<ApiResponse<List<ExpenseDTO>>> getUserExpenses(
             @PathVariable("userId") Long userId,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Double minAmount,
@@ -40,8 +45,13 @@ public class ExpenseController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     ) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        List<Expense> expenses = service.getUserExpensesWithFilters(username, categoryId, minAmount, maxAmount, startDate, endDate);
-        return ResponseEntity.ok(expenses);
+        List<ExpenseDTO> expenses = service.getUserExpensesWithFilters(username, categoryId, minAmount, maxAmount, startDate, endDate);
+
+        return ResponseEntity.ok(ApiResponse.<List<ExpenseDTO>>builder()
+                .status("success")
+                .message("Expenses retrieved successfully")
+                .data(expenses)
+                .build());
     }
 
     @GetMapping("/filter")

@@ -13,7 +13,8 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
         tags = {
                 @Tag(name = "Auth", description = "Authentication APIs"),
                 @Tag(name = "Category", description = "Category APIs"),
-                @Tag(name = "Expense", description = "Expense APIs")
+                @Tag(name = "Expense", description = "Expense APIs"),
+                @Tag(name = "Budget", description = "Budget APIs")
         }
 )
 @SpringBootApplication(scanBasePackages = "com.expensetracker")

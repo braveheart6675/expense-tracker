@@ -6,6 +6,7 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -20,17 +21,17 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("Expense Tracker API")
                         .description("API documentation for Expense Tracker project")
-                        .version("1.0.0")
-                        .license(new License().name("MIT License")))
-                .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
-                .components(new Components()
+                        .version("1.0.0"))
+                .addSecurityItem(new io.swagger.v3.oas.models.security.SecurityRequirement().addList(securitySchemeName))
+                .components(new io.swagger.v3.oas.models.Components()
                         .addSecuritySchemes(securitySchemeName,
-                                new SecurityScheme()
+                                new io.swagger.v3.oas.models.security.SecurityScheme()
                                         .name(securitySchemeName)
-                                        .type(SecurityScheme.Type.HTTP)
+                                        .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.HTTP)
                                         .scheme("bearer")
                                         .bearerFormat("JWT")
                         )
                 );
     }
+
 }

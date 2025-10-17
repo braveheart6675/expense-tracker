@@ -33,4 +33,10 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     List<Expense> findByUserAndDateBetween(User user,  LocalDate start, LocalDate end);
 
+
+    @Query("SELECT SUM(e.amount) FROM Expense e WHERE e.user = :user AND e.date BETWEEN :start AND :end")
+    Double sumByUserAndDateBetween(@Param("user") User user,
+                                   @Param("start") LocalDate start,
+                                   @Param("end") LocalDate end);
+
 }

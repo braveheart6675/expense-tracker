@@ -7,6 +7,7 @@ import com.expensetracker.domain.exception.ResourceNotFoundException;
 import com.expensetracker.domain.repository.CategoryRepository;
 import com.expensetracker.domain.repository.ExpenseRepository;
 import com.expensetracker.domain.repository.UserRepository;
+import com.expensetracker.service.core.api.ExpenseService;
 import com.expensetracker.service.dto.ExpenseDTO;
 import com.expensetracker.service.dto.MonthlyReportDTO;
 import com.expensetracker.service.mapper.ExpenseMapper;
@@ -80,10 +81,13 @@ public class ExpenseServiceImpl implements ExpenseService {
         expenseRepository.deleteById(id);
     }
 
-    public List<Expense> getUserExpenses(String username) {
+    public List<ExpenseDTO> getUserExpenses(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        return expenseRepository.findByUserId(user.getId());
+        return expenseRepository.findByUserId(user.getId())
+                .stream()
+                .map(ExpenseMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -100,12 +104,15 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public List<Expense> getUserExpensesWithFilters(String username, Long categoryId, Double minAmount, Double maxAmount,
+    public List<ExpenseDTO> getUserExpensesWithFilters(String username, Long categoryId, Double minAmount, Double maxAmount,
                                                     LocalDate startDate, LocalDate endDate) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        return expenseRepository.findByFilters(user.getId(), categoryId, minAmount, maxAmount, startDate, endDate);
+        return expenseRepository.findByFilters(user.getId(), categoryId, minAmount, maxAmount, startDate, endDate)
+                .stream()
+                .map(ExpenseMapper::toDTO)
+                .collect(Collectors.toList());
     }
 
     @Override

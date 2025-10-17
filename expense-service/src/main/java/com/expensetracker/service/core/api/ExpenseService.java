@@ -1,4 +1,4 @@
-package com.expensetracker.service.core;
+package com.expensetracker.service.core.api;
 
 import com.expensetracker.domain.entity.Expense;
 import com.expensetracker.service.dto.ExpenseDTO;
@@ -53,14 +53,14 @@ public interface ExpenseService {
      *
      * @return list of ExpenseDTO
      */
-    List<Expense> getUserExpenses(String username);
+    List<ExpenseDTO> getUserExpenses(String username);
 
     /**
      * Returns a list of all expenses of a user
      *
      * @return list of ExpenseDTO
      */
-    List<Expense> getUserExpensesWithFilters(String username, Long categoryId, Double minAmount, Double maxAmount, LocalDate startDate, LocalDate endDate);
+    List<ExpenseDTO> getUserExpensesWithFilters(String username, Long categoryId, Double minAmount, Double maxAmount, LocalDate startDate, LocalDate endDate);
 
     /**
      * Returns a list of all expenses of a user
