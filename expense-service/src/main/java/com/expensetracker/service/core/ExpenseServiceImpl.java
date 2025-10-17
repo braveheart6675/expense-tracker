@@ -11,6 +11,7 @@ import com.expensetracker.domain.entity.Expense;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
@@ -75,6 +76,27 @@ public class ExpenseServiceImpl implements ExpenseService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
         return expenseRepository.findByUserId(user.getId());
+    }
+
+    @Override
+    public List<ExpenseDTO> getAllExpensesWithFilters(String username, Long categoryId, Double minAmount, Double maxAmount,
+                                                      LocalDate startDate, LocalDate endDate) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return expenseRepository.findByFilters(user.getId(), categoryId, minAmount, maxAmount, startDate, endDate)
+                .stream()
+                .map(ExpenseMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Expense> getUserExpensesWithFilters(String username, Long categoryId, Double minAmount, Double maxAmount,
+                                                    LocalDate startDate, LocalDate endDate) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return expenseRepository.findByFilters(user.getId(), categoryId, minAmount, maxAmount, startDate, endDate);
     }
 
 }

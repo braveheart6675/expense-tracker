@@ -5,11 +5,13 @@ import com.expensetracker.domain.entity.Expense;
 import com.expensetracker.service.core.ExpenseService;
 import com.expensetracker.service.dto.ExpenseDTO;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Tag(name = "Expense")
@@ -20,11 +22,42 @@ public class ExpenseController {
 
     private final ExpenseService service;
 
-    @GetMapping("/user/{userId}")
+    @GetMapping("/user/me")
     public ResponseEntity<List<Expense>> getUserExpenses() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         List<Expense> expenses = service.getUserExpenses(username);
         return ResponseEntity.ok(expenses);
+    }
+
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<Expense>> getUserExpenses(
+            @PathVariable("userId") Long userId,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Double minAmount,
+            @RequestParam(required = false) Double maxAmount,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+    ) {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<Expense> expenses = service.getUserExpensesWithFilters(username, categoryId, minAmount, maxAmount, startDate, endDate);
+        return ResponseEntity.ok(expenses);
+    }
+
+    @GetMapping("/filter")
+    public ResponseEntity<ApiResponse<List<ExpenseDTO>>> getAllExpenses(
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Double minAmount,
+            @RequestParam(required = false) Double maxAmount,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
+    ) {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<ExpenseDTO> list = service.getAllExpensesWithFilters(username, categoryId, minAmount, maxAmount, startDate, endDate);
+        return ResponseEntity.ok(ApiResponse.<List<ExpenseDTO>>builder()
+                .status("success")
+                .message("Expenses retrieved successfully")
+                .data(list)
+                .build());
     }
 
     @PostMapping
@@ -39,7 +72,7 @@ public class ExpenseController {
                 .build());
     }
 
-    @GetMapping
+    @GetMapping("/all")
     public ResponseEntity<ApiResponse<List<ExpenseDTO>>> getAllExpenses() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         List<ExpenseDTO> list = service.getAllExpenses(username);
