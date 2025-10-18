@@ -7,7 +7,6 @@ COPY pom.xml ./
 COPY expense-domain ./expense-domain
 COPY expense-service ./expense-service
 COPY expense-api ./expense-api
-COPY expense-test ./expense-test
 
 RUN mvn clean package -DskipTests -pl expense-api -am
 
