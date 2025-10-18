@@ -20,7 +20,8 @@ public class ExpenseMapper {
 
     public static Expense toEntity(ExpenseDTO dto, User user, Category category) {
         Expense expense = new Expense();
-        expense.setId(dto.getId());
+        if (dto.getId() != null && dto.getId() != 0)
+            expense.setId(dto.getId());
         expense.setTitle(dto.getTitle());
         expense.setAmount(dto.getAmount());
         expense.setDate(dto.getDate());

@@ -37,7 +37,6 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .orElseThrow(() -> new RuntimeException("Category not found"));
 
         Expense entity = ExpenseMapper.toEntity(expense, user, category);
-        entity.setUser(user);
         Expense saved = expenseRepository.save(entity);
         return ExpenseMapper.toDTO(saved);
     }

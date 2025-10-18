@@ -9,7 +9,8 @@ public class BudgetMapper {
         if (dto == null) return null;
 
         Budget budget = new Budget();
-        budget.setId(dto.getId());
+        if (dto.getId() != null && dto.getId() != 0)
+            budget.setId(dto.getId());
         budget.setLimitAmount(dto.getLimitAmount());
         budget.setStartDate(dto.getStartDate());
         budget.setEndDate(dto.getEndDate());
