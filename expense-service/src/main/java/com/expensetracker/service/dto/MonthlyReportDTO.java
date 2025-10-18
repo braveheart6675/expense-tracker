@@ -2,6 +2,7 @@ package com.expensetracker.service.dto;
 
 import lombok.*;
 
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Map;
 
@@ -11,7 +12,7 @@ import java.util.Map;
 @AllArgsConstructor
 @Builder
 public class MonthlyReportDTO {
-    private YearMonth month;
+    private LocalDate month;
     private double totalAmount;
     private long transactionCount;
     private double maxExpense;

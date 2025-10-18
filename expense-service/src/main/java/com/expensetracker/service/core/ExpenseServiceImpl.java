@@ -105,7 +105,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     public List<ExpenseDTO> getUserExpensesWithFilters(String username, Long categoryId, Double minAmount, Double maxAmount,
-                                                    LocalDate startDate, LocalDate endDate) {
+                                                       LocalDate startDate, LocalDate endDate) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -144,7 +144,6 @@ public class ExpenseServiceImpl implements ExpenseService {
                     ));
 
             reports.add(MonthlyReportDTO.builder()
-                    .month(month)
                     .totalAmount(total)
                     .transactionCount(monthExpenses.size())
                     .maxExpense(max)
