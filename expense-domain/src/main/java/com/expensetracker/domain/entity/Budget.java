@@ -15,7 +15,7 @@ public class Budget {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Double limitAmount; // مقدار بودجه
+    private Double limitAmount;
 
     private LocalDate startDate;
     private LocalDate endDate;
