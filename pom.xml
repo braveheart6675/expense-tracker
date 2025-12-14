@@ -13,18 +13,18 @@
         <module>expense-api</module>
     </modules>
 
-    <properties>
-        <jackson.version>2.19.2</jackson.version>
-        <java.version>21</java.version>
-        <spring.boot.version>3.4.4</spring.boot.version>
-        <jjwt.version>0.11.5</jjwt.version>
-        <junit.version>5.10.0</junit.version>
-        <lombok.version>1.18.34</lombok.version>
-        <openapi.version>2.7.0</openapi.version>
-        <jsonwebtoken.api.version>0.11.5</jsonwebtoken.api.version>
-        <jsonwebtoken.impl.version>0.11.5</jsonwebtoken.impl.version>
-        <jsonwebtoken.jackson.version>0.11.5</jsonwebtoken.jackson.version>
-    </properties>
+        <properties>
+            <jackson.version>2.19.2</jackson.version>
+            <java.version>21</java.version>
+            <spring.boot.version>3.4.4</spring.boot.version>
+            <jjwt.version>0.11.5</jjwt.version>
+            <junit.version>5.10.0</junit.version>
+            <lombok.version>1.18.34</lombok.version>
+            <openapi.version>2.7.0</openapi.version>
+            <jsonwebtoken.api.version>0.11.5</jsonwebtoken.api.version>
+            <jsonwebtoken.impl.version>0.11.5</jsonwebtoken.impl.version>
+            <jsonwebtoken.jackson.version>0.11.5</jsonwebtoken.jackson.version>
+        </properties>
 
     <parent>
         <groupId>org.springframework.boot</groupId>
@@ -50,7 +50,7 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>io.jsonwebtoken</groupId>
+                    <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt-api</artifactId>
                 <version>${jsonwebtoken.api.version}</version>
             </dependency>
